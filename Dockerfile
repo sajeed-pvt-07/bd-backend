@@ -14,4 +14,5 @@ COPY --from=build --chown=appuser:appuser /workspace/target/*.jar app.jar
 USER appuser
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENV TZ=Asia/Kolkata
+ENTRYPOINT ["java", "-Duser.timezone=Asia/Kolkata", "-jar", "/app/app.jar"]
