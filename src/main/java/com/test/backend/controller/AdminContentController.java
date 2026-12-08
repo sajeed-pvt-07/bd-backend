@@ -10,7 +10,10 @@ import com.test.backend.service.GreetingService;
 import com.test.backend.service.SongService;
 import com.test.backend.service.TimelineItemService;
 import com.test.backend.service.UserService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -62,5 +65,19 @@ public class AdminContentController {
     @GetMapping("/songs")
     public List<SongDTO> getSongs() {
         return songService.getAllSongsForAdmin();
+    }
+
+    /** Drag-and-drop in admin: the user ids in their new season order. */
+    @PutMapping("/users/order")
+    public ResponseEntity<Void> reorderUsers(@RequestBody List<String> ids) {
+        userService.reorderUsers(ids);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Drag-and-drop in admin: the song ids in their new play order. */
+    @PutMapping("/songs/order")
+    public ResponseEntity<Void> reorderSongs(@RequestBody List<String> ids) {
+        songService.reorderSongs(ids);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -14,5 +14,6 @@ public class User {
     private String dp;
     private String background;
     private int precedence;
+    private String subtitle;
     private Boolean active = true;
 }

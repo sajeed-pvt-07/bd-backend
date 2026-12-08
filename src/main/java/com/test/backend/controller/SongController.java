@@ -14,6 +14,13 @@ import java.util.List;
 @RequestMapping("/api/v1/songs")
 public class SongController {
 
+    /** Shows admin why a save was refused (e.g. R2 couldn't move the file into its folder). */
+    @org.springframework.web.bind.annotation.ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public org.springframework.http.ResponseEntity<java.util.Map<String, String>> refused(org.springframework.web.server.ResponseStatusException e) {
+        return org.springframework.http.ResponseEntity.status(e.getStatusCode())
+                .body(java.util.Map.of("message", e.getReason() == null ? "" : e.getReason()));
+    }
+
     @Autowired
     private SongService songService;
 

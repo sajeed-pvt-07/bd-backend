@@ -35,3 +35,6 @@ build/
 ### VS Code ###
 .vscode/
 
+
+### Local secrets (Telegram/Resend keys). On Render these are environment variables instead. ###
+.env

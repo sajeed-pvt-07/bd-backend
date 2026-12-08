@@ -2,7 +2,7 @@ package com.test.backend.service;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.Collections;
 import java.util.HashMap;
@@ -33,21 +33,27 @@ import com.test.backend.repository.AnalyticsEventRepository;
 @Service
 public class AnalyticsService {
 
+    // Daily counts follow Indian days, so a midnight IST visit lands on the right date.
+    private static final ZoneId ANALYTICS_ZONE = ZoneId.of(com.test.backend.BackendApplication.APP_TIME_ZONE);
+
     private static final Set<String> EVENT_TYPES = Set.of(
             "SESSION_START", "PAGE_VIEW", "PAGE_LEAVE", "THEME_SET", "THEME_CHANGE",
             "SONG_PLAY", "SONG_PAUSE", "SONG_END", "PROFILE_SELECT",
-            "GREETING_CONTINUE", "BIRTHDAY_BALLOON_POP", "BIRTHDAY_COMPLETE",
-            "OPEN_WHEN_NOTE_OPEN", "JOURNEY_REPLAY", "TOUR_START", "TOUR_SKIP"
+            "GREETING_CONTINUE", "BIRTHDAY_BALLOON_POP", "BIRTHDAY_COMPLETE", "CAKE_CANDLES_OUT", "CAKE_CUT",
+            "OPEN_WHEN_NOTE_OPEN", "JOURNEY_REPLAY", "TOUR_START", "TOUR_SKIP",
+            "WRITE_BACK_SEND", "WRITE_BACK_SKIP"
     );
     private static final Set<String> PAGES = Set.of(
-            "home", "birthday-celebration", "user-selection", "greeting", "timeline", "thank-you",
-            "open-when"
+            "home", "birthday-celebration", "cake", "user-selection", "greeting", "timeline", "next-season", "thank-you",
+            "write-back", "open-when", "party", "countdown"
     );
 
     private final AnalyticsEventRepository repository;
+    private final NotificationService notificationService;
 
-    public AnalyticsService(AnalyticsEventRepository repository) {
+    public AnalyticsService(AnalyticsEventRepository repository, NotificationService notificationService) {
         this.repository = repository;
+        this.notificationService = notificationService;
     }
 
     public void record(AnalyticsEventDTO dto, String userAgent) {
@@ -65,7 +71,18 @@ public class AnalyticsService {
         event.setProfileName(dto.getProfileName());
         event.setDurationSeconds(dto.getDurationSeconds());
         event.setRecordedAt(Instant.now());
+        // Checked before saving: only the first thank-you view of a visit pings the admin.
+        boolean firstThankYouThisVisit = "PAGE_VIEW".equals(event.getType()) && "thank-you".equals(event.getPage())
+                && !repository.existsBySessionIdAndTypeAndPage(event.getSessionId(), "PAGE_VIEW", "thank-you");
         repository.save(event);
+
+        // Admin devices never send analytics (the frontend skips them), so they never reach here.
+        if ("SESSION_START".equals(event.getType())) {
+            notificationService.siteOpened(event, repository.countByVisitorIdAndType(event.getVisitorId(), "SESSION_START"));
+        }
+        if (firstThankYouThisVisit) {
+            notificationService.reachedThankYou(event);
+        }
     }
 
     public AnalyticsSummaryDTO getSummary(int days) {
@@ -100,7 +117,7 @@ public class AnalyticsService {
             if ("PAGE_VIEW".equals(event.getType())) {
                 pageViews++;
                 pages.merge(event.getPage(), 1L, Long::sum);
-                dailyPageViews.merge(event.getRecordedAt().atZone(ZoneOffset.UTC).toLocalDate(), 1L, Long::sum);
+                dailyPageViews.merge(event.getRecordedAt().atZone(ANALYTICS_ZONE).toLocalDate(), 1L, Long::sum);
             }
             if ("PAGE_LEAVE".equals(event.getType()) && event.getDurationSeconds() != null) {
                 totalDwellSeconds += event.getDurationSeconds();

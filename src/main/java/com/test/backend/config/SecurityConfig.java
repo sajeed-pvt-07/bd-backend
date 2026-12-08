@@ -66,6 +66,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/health").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/analytics/events").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/replies").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/site-status/pin").permitAll()
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/config/**",
                         "/api/v1/user/**",
@@ -84,7 +86,8 @@ public class SecurityConfig {
                         "/api/v1/timeline-items/**",
                         "/api/v1/songs/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
-                .anyRequest().authenticated()
+                // Every other write (including any endpoint added later) is admin-only by default.
+                .anyRequest().hasRole("ADMIN")
             )
             .httpBasic(httpBasic -> {
                 // default settings

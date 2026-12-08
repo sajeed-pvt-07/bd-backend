@@ -29,6 +29,9 @@ class AnalyticsServiceTest {
     @Mock
     private AnalyticsEventRepository repository;
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private AnalyticsService analyticsService;
 
@@ -109,6 +112,35 @@ class AnalyticsServiceTest {
         assertTrue(session.otherEvents().stream()
                 .anyMatch(event -> event.name().equals("JOURNEY_REPLAY") && event.count() == 1));
         assertEquals(9, session.activity().size());
+    }
+
+    @Test
+    void pingsTheAdminWhenAVisitStartsWithTheVisitNumber() {
+        AnalyticsEventDTO dto = event("SESSION_START", null);
+        when(repository.countByVisitorIdAndType(dto.getVisitorId(), "SESSION_START")).thenReturn(3L);
+
+        analyticsService.record(dto, null);
+
+        verify(notificationService).siteOpened(argThat(e -> dto.getVisitorId().equals(e.getVisitorId())), org.mockito.ArgumentMatchers.eq(3L));
+    }
+
+    @Test
+    void pingsOnlyTheFirstThankYouViewOfAVisit() {
+        AnalyticsEventDTO first = event("PAGE_VIEW", "thank-you");
+        when(repository.existsBySessionIdAndTypeAndPage(first.getSessionId(), "PAGE_VIEW", "thank-you")).thenReturn(false);
+        analyticsService.record(first, null);
+
+        AnalyticsEventDTO again = event("PAGE_VIEW", "thank-you");
+        when(repository.existsBySessionIdAndTypeAndPage(again.getSessionId(), "PAGE_VIEW", "thank-you")).thenReturn(true);
+        analyticsService.record(again, null);
+
+        verify(notificationService, org.mockito.Mockito.times(1)).reachedThankYou(any(AnalyticsEvent.class));
+    }
+
+    @Test
+    void ordinaryPageViewsDoNotPing() {
+        analyticsService.record(event("PAGE_VIEW", "timeline"), null);
+        org.mockito.Mockito.verifyNoInteractions(notificationService);
     }
 
     @Test

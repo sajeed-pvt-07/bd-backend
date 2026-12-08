@@ -9,4 +9,8 @@ import com.test.backend.entity.AnalyticsEvent;
 
 public interface AnalyticsEventRepository extends MongoRepository<AnalyticsEvent, String> {
     List<AnalyticsEvent> findByRecordedAtAfter(Instant recordedAt);
+
+    boolean existsBySessionIdAndTypeAndPage(String sessionId, String type, String page);
+
+    long countByVisitorIdAndType(String visitorId, String type);
 }

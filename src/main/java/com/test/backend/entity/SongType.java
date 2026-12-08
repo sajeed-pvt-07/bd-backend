@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum SongType {
     BGM("bgm"),
-    COVER("cover");
+    COVER("cover"),
+    /** Plays on the /party page (its own folder, party/, in R2). */
+    PARTY("party");
 
     private final String value;
 

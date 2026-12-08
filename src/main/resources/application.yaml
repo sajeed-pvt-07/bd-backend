@@ -1,6 +1,9 @@
 spring:
   application:
     name: backend
+  config:
+    # Local secrets file (backend/.env, git-ignored). Missing on Render, where env vars are used.
+    import: optional:file:.env[.properties]
   mongodb:
     uri: ${DATASOURCE_URL}
     database: ${DB_NAME}
@@ -17,3 +20,25 @@ app:
     password: ${PASSWORD}
     admin-username: ${ADMIN_USERNAME:}
     admin-password: ${ADMIN_PASSWORD:}
+
+  # Phase 5 notifications. Each channel stays off until its env vars are set on Render.
+  notify:
+    telegram-bot-token: ${TELEGRAM_BOT_TOKEN:}
+    telegram-chat-id: ${TELEGRAM_CHAT_ID:}
+    resend-api-key: ${RESEND_API_KEY:}
+    email-to: ${NOTIFY_EMAIL_TO:}
+    email-from: ${NOTIFY_EMAIL_FROM:Notifications <onboarding@resend.dev>}
+
+  # Phase 7 site lock: the admin PIN that unlocks the site on a device while it's locked.
+  # Unset means the PIN prompt always says "not set up".
+  site:
+    pin: ${SITE_PIN:}
+
+  # Uploading songs from admin straight to Cloudflare R2. Off until all five are set.
+  # The access key should be an R2 token limited to this one bucket (Object Read & Write).
+  r2:
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key-id: ${R2_ACCESS_KEY_ID:}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+    bucket: ${R2_BUCKET:}
+    public-url: ${R2_PUBLIC_URL:}
