@@ -41,6 +41,21 @@ class NotificationServiceTest {
     }
 
     @Test
+    void luckyDrawWinGoesToTelegramAndAPlainEmail() {
+        com.test.backend.entity.LuckyDraw draw = new com.test.backend.entity.LuckyDraw();
+        draw.setEmoji("🎧");
+        draw.setGift("Earphones <wireless>");
+        draw.setVisitorId("46ed3f40-aaaa");
+        draw.setSpunAt(java.time.Instant.parse("2027-01-15T18:45:00Z"));
+        notificationService.luckyDrawWon(draw);
+
+        verify(sender).sendTelegram(argThat(text -> text.contains("She spun the wheel")
+                && text.contains("Won: <b>🎧 Earphones &lt;wireless&gt;</b>")
+                && text.contains("visitor 46ed3f40")));
+        verify(sender).sendEmail(eq("New message"), argThat(text -> text.startsWith("Lucky draw: 🎧 Earphones <wireless>")));
+    }
+
+    @Test
     void emailsNeverGiveAwayWhatTheyAreAbout() {
         notificationService.replyReceived(reply());
         notificationService.sendTest();

@@ -67,6 +67,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/analytics/events").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/replies").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/lucky-draw/spin").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/lucky-draw/choice").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/site-status/pin").permitAll()
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/config/**",

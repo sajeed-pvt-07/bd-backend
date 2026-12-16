@@ -41,11 +41,11 @@ public class AnalyticsService {
             "SONG_PLAY", "SONG_PAUSE", "SONG_END", "PROFILE_SELECT",
             "GREETING_CONTINUE", "BIRTHDAY_BALLOON_POP", "BIRTHDAY_COMPLETE", "CAKE_CANDLES_OUT", "CAKE_CUT",
             "OPEN_WHEN_NOTE_OPEN", "JOURNEY_REPLAY", "TOUR_START", "TOUR_SKIP",
-            "WRITE_BACK_SEND", "WRITE_BACK_SKIP"
+            "WRITE_BACK_SEND", "WRITE_BACK_SKIP", "LETTER_OPEN", "LUCKY_DRAW_SPIN"
     );
     private static final Set<String> PAGES = Set.of(
             "home", "birthday-celebration", "cake", "user-selection", "greeting", "timeline", "next-season", "thank-you",
-            "write-back", "open-when", "party", "countdown"
+            "write-back", "open-when", "party", "countdown", "dp-eras", "lucky-draw"
     );
 
     private final AnalyticsEventRepository repository;

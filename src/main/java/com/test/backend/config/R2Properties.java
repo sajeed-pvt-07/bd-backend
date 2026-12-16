@@ -26,9 +26,29 @@ public class R2Properties {
     @Value("${app.r2.public-url:}")
     private String publicUrl;
 
+    /** Second bucket, for images (letter photos, DP eras, gifts). Same account and keys. */
+    @Value("${app.r2.images-bucket:}")
+    private String imagesBucket;
+
+    @Value("${app.r2.images-public-url:}")
+    private String imagesPublicUrl;
+
     public boolean isConfigured() {
         return !accountId.isBlank() && !accessKeyId.isBlank() && !secretAccessKey.isBlank()
                 && !bucket.isBlank() && !publicUrl.isBlank();
+    }
+
+    public boolean isImagesConfigured() {
+        return !accountId.isBlank() && !accessKeyId.isBlank() && !secretAccessKey.isBlank()
+                && !imagesBucket.isBlank() && !imagesPublicUrl.isBlank();
+    }
+
+    public String imagesBucket() {
+        return imagesBucket.trim();
+    }
+
+    public String imagesPublicUrl() {
+        return imagesPublicUrl.trim().replaceAll("/+$", "");
     }
 
     public String host() {

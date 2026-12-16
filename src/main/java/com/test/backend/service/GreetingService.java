@@ -18,6 +18,9 @@ public class GreetingService {
     @Autowired
     private GreetingRepository greetingRepository;
 
+    @Autowired(required = false)
+    private ImageUploadService imageUploadService;
+
     public List<GreetingDTO> getAllGreetings() {
         return greetingRepository.findAll().stream()
                 .filter(greeting -> !Boolean.FALSE.equals(greeting.getActive()))
@@ -57,9 +60,23 @@ public class GreetingService {
 
     public GreetingDTO updateGreeting(String id, GreetingDTO greetingDTO) {
         Greeting greeting = findGreeting(id);
+        List<String> oldImages = greeting.getLetterImages() == null ? List.of() : List.copyOf(greeting.getLetterImages());
         BeanUtils.copyProperties(greetingDTO, greeting, "id");
         greeting.setId(id);
-        return toDTO(greetingRepository.save(greeting));
+        if (greeting.getLetterImages() == null) greeting.setLetterImages(new java.util.ArrayList<>());
+        GreetingDTO saved = toDTO(greetingRepository.save(greeting));
+        deleteUnusedLetterImages(oldImages);
+        return saved;
+    }
+
+    /** Letter photos taken off a greeting are deleted from R2, unless another greeting still uses them. */
+    private void deleteUnusedLetterImages(List<String> candidates) {
+        if (imageUploadService == null || candidates.isEmpty()) return;
+        java.util.Set<String> inUse = new java.util.HashSet<>();
+        greetingRepository.findAll().forEach(g -> {
+            if (g.getLetterImages() != null) inUse.addAll(g.getLetterImages());
+        });
+        candidates.stream().filter(url -> !inUse.contains(url)).forEach(imageUploadService::deleteQuietly);
     }
 
     public void deleteGreeting(String id) {

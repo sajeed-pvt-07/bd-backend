@@ -270,8 +270,13 @@ public class R2UploadService {
     }
 
     static String slug(String text) {
+        return slug(text, "song");
+    }
+
+    /** "My Song (1)" → "my-song-1"; the fallback when nothing usable is left. */
+    static String slug(String text, String fallback) {
         String slug = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
         if (slug.length() > 60) slug = slug.substring(0, 60).replaceAll("-+$", "");
-        return slug.isEmpty() ? "song" : slug;
+        return slug.isEmpty() ? fallback : slug;
     }
 }

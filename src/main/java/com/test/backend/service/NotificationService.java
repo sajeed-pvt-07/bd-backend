@@ -70,6 +70,32 @@ public class NotificationService {
         sender.sendEmail(EMAIL_SUBJECT, replyEmail(reply));
     }
 
+    @Async
+    public void luckyDrawWon(com.test.backend.entity.LuckyDraw draw) {
+        sender.sendTelegram(luckyDrawTelegram(draw));
+        sender.sendEmail(EMAIL_SUBJECT, "Lucky draw: " + gift(draw) + "\n\n" + visitor(draw.getVisitorId()) + " · " + time(draw.getSpunAt()));
+    }
+
+    @Async
+    public void luckyDrawChoice(com.test.backend.entity.LuckyDraw draw) {
+        sender.sendTelegram(luckyDrawChoiceTelegram(draw));
+        sender.sendEmail(EMAIL_SUBJECT, "Lucky draw pick: " + gift(draw) + " → " + draw.getChoice() + "\n\n" + time(draw.getChoiceAt()));
+    }
+
+    String luckyDrawChoiceTelegram(com.test.backend.entity.LuckyDraw draw) {
+        return "🛍️ <b>She picked</b>\n" + escape(gift(draw)) + " → <b>" + escape(draw.getChoice()) + "</b>\n\n" + time(draw.getChoiceAt());
+    }
+
+    String luckyDrawTelegram(com.test.backend.entity.LuckyDraw draw) {
+        return "🎁 <b>She spun the wheel</b>\nWon: <b>" + escape(gift(draw)) + "</b>\n\n"
+                + visitor(draw.getVisitorId()) + " · " + time(draw.getSpunAt());
+    }
+
+    private static String gift(com.test.backend.entity.LuckyDraw draw) {
+        String emoji = draw.getEmoji() == null || draw.getEmoji().isBlank() ? "" : draw.getEmoji() + " ";
+        return emoji + draw.getGift();
+    }
+
     /** For the admin "send a test" button: runs now, reports each channel. */
     public Map<String, String> sendTest() {
         String when = time(Instant.now());

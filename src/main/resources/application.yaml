@@ -42,3 +42,6 @@ app:
     secret-access-key: ${R2_SECRET_ACCESS_KEY:}
     bucket: ${R2_BUCKET:}
     public-url: ${R2_PUBLIC_URL:}
+    # Images (letter photos, DP eras, gifts): a second bucket, same account and keys.
+    images-bucket: ${R2_IMAGES_BUCKET:}
+    images-public-url: ${R2_IMAGES_PUBLIC_URL:}
